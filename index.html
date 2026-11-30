@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <title>賣屋實拿快速試算R3｜宏國地政・易丞地政</title>
+    <title>賣屋實拿快速試算R4｜宏國地政・易丞地政</title>
     
     <script src="https://unpkg.com/vue@3.5.13/dist/vue.global.js"></script>
     <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -343,39 +343,41 @@
 <label>當初如何取得？<select v-model="s.acquisition"><option value="buy">買賣取得</option><option value="inherit">繼承</option><option value="gift">一般贈與</option><option value="spouse">配偶贈與</option></select></label>
 </div>
 <h3 class="field-group-title">取得與預計出售日期</h3><div class="fields">
-<label>{{s.acquisition==='inherit'?'繼承日期':s.property==='presale'?'原預售契約日期':'取得日期'}}<input id="acquire-date" type="date" v-model="s.acquireDate"></label>
+<label>{{s.acquisition==='inherit'?'繼承日期':s.property==='presale'?'原預售契約日期':'取得日期（過戶登記日）'}}<input id="acquire-date" type="date" v-model="s.acquireDate"></label>
 <label>{{s.property==='presale'?'預計換約日期':'預計出售登記日期'}}<input id="sale-date" type="date" v-model="s.saleDate"></label>
 <template v-if="s.acquisition==='spouse'"><label>配偶原取得方式<select v-model="s.spouseSource"><option value="buy">買賣</option><option value="inherit">繼承</option><option value="gift">贈與</option></select></label><label>配偶原取得日<input type="date" v-model="s.spouseAcquireDate"></label></template>
 <label v-if="info.underlying==='inherit'">被繼承人原取得日<input type="date" v-model="s.predecessorDate"></label>
 </div>
-<p v-if="s.acquireDate" class="regime-line">{{old?'舊制｜實拿不扣綜所稅':'房地合一2.0'}} · 持有 {{holdingText}}</p>
+<p v-if="s.property==='existing'&&s.acquisition==='buy'" class="muted input-hint">買預售屋後交屋的成屋，請填過戶登記日；預售期間不併入持有期間。</p>
+<p v-if="s.acquireDate" class="regime-line">{{old?(s.property==='land'?'舊制土地｜免納所得稅':'舊制｜實拿不扣綜所稅'):'房地合一2.0'}} · 持有 {{holdingText}}</p>
 <h3 class="field-group-title">本次金額與原始投入</h3>
 <div class="fields main-amounts" >
 <num-field v-if="purpose==='tax'" :label="s.property==='presale'?'預計換約收款':'預計成交價'" v-model="s.price" id="price"></num-field>
-<num-field v-else label="希望實拿金額" v-model="targetNet" id="target-net" :hint="old?'不含個人綜所稅':'已扣本次預留所得稅'"></num-field>
+<num-field v-else label="希望實拿金額" v-model="targetNet" id="target-net" :hint="old?(s.property==='land'?'舊制土地免納所得稅':'不含個人綜所稅'):'已扣本次預留所得稅'"></num-field>
 <num-field v-if="info.underlying==='buy'" :label="s.property==='presale'?'已付建商工程款':'原始買價'" v-model="s.buyPrice" id="buy-price"></num-field>
 <num-field v-else-if="!old" label="取得時房地現值合計" v-model="s.assessed"></num-field><num-field v-if="info.underlying!=='buy'" label="實際投入本金（損益用）" v-model="s.investmentBasis" hint="不使用繼承／受贈的稅務現值"></num-field>
 </div><p class="muted input-hint">金額依欄位單位填寫。不確定的費用可先留白，結果會列出尚未提供項目。</p>
-<template v-if="old"><div class="old-guide"><strong>舊制申報提示</strong><p>{{oldGuide}}</p><small>是否核實仍依可查得的成交及成本資料判斷。</small></div></template>
+<template v-if="old&&s.property!=='land'"><div class="old-guide"><strong>舊制申報提示</strong><p>{{oldGuide}}</p><small>是否核實仍依可查得的成交及成本資料判斷。</small></div></template>
 </section>
 <section class="panel" id="deductions"><h2><b>2</b>補上費用與貸款</h2><p class="section-intro">填入本次出售支出與貸款結清金額；沒有資料的項目，可先留白再確認。</p><h3 class="field-group-title">先填常見支出</h3><div class="fields">
-<num-field label="服務費率" unit="%" v-model="s.brokerRate" id="broker-rate" hint="預設成交價4%，可直接修改"></num-field>
+<num-field label="服務費率" unit="%" v-model="s.brokerRate" id="broker-rate" hint="預設成交價4%；沒有委託仲介請填0"></num-field>
 <num-field v-if="s.property==='presale'" label="預售成交總價（服務費基準）" v-model="s.presaleTotal"></num-field>
 <num-field v-if="s.property!=='presale'" label="尚欠房貸／結清金額" v-model="s.payoff" id="payoff"></num-field>
 <num-field v-if="s.property!=='presale'" label="土地增值稅" v-model="s.landTax" id="land-tax"></num-field>
+<num-field v-if="s.property!=='presale'&&!old" label="土地漲價總數額（非土增稅）" v-model="s.landIncrement" id="land-increment" hint="可從所得扣除；見土增稅試算，按公告現值計算"></num-field>
 <num-field label="出售代書費／換約費" v-model="s.sellAgent"></num-field>
 </div>
 <div class="optional-guide"><strong>依情況補充</strong><p>有其他成本、扣除額或特殊取得情況，再展開對應項目。</p></div>
-<details class="subsection"><summary>其他費用與取得成本 <span>選填</span></summary><div class="fields"><num-field v-for="f in applicableCostFields" :key="f.key" :label="f.label" v-model="s[f.key]"></num-field><num-field label="其他出售費用" v-model="s.otherSell"></num-field><num-field label="其他投入：持有利息／稅費等" v-model="s.investmentExtra" id="investment-extra" hint="只算損益，不自動抵稅；勿重複已填成本"></num-field></div>
+<details class="subsection"><summary>其他費用與取得成本 <span>選填</span></summary><div class="fields"><num-field v-for="f in applicableCostFields" :key="f.key" :label="f.label" :hint="f.hint" v-model="s[f.key]"></num-field><num-field label="其他出售費用" v-model="s.otherSell" hint="限廣告、清潔、搬運等出售必要費用才可抵稅"></num-field><num-field label="其他投入：持有利息／稅費等" v-model="s.investmentExtra" id="investment-extra" hint="只算損益，不自動抵稅；勿重複已填成本"></num-field></div>
 <label class="check"><input type="checkbox" v-model="s.sellEscrowAuto">履保費自動估算（收款萬分之三）</label><num-field v-if="!s.sellEscrowAuto" label="出售履保費" v-model="s.sellEscrow"></num-field></details>
-<details v-if="!old" class="subsection"><summary>稅務扣除與優惠 <span>選填</span></summary><label>出售費用扣除方式<select v-model="s.expenseMode"><option value="statutory">費用未備齊：按3%，上限30萬估算</option><option value="actual">使用已輸入的合格出售費用</option></select></label>
-<div class="fields"><num-field v-if="s.property!=='presale'" label="土地漲價總數額（非土增稅）" v-model="s.landIncrement"></num-field><num-field v-if="s.property!=='presale'" label="額外可扣超額土增稅" v-model="s.extraLandTax"></num-field><num-field label="可抵的前3年交易損失" v-model="s.lossCarry"></num-field></div>
+<details v-if="!old" class="subsection"><summary>稅務扣除與優惠 <span>選填</span></summary><label>出售費用扣除（擇一，不能兩個都扣）<select v-model="s.expenseMode" id="expense-mode"><option value="auto">有憑證：實際費用與3%（上限30萬）取高者</option><option value="statutory">沒有憑證：只按3%，上限30萬</option></select></label>
+<div class="fields"><num-field v-if="s.property!=='presale'" label="額外可扣超額土增稅" v-model="s.extraLandTax" hint="（申報移轉現值－公告現值）÷按申報移轉現值算的漲價總數額×已納土增稅"></num-field><num-field label="可抵的前3年交易損失" v-model="s.lossCarry"></num-field></div>
 <template v-if="s.property==='existing'"><label class="check"><input type="checkbox" v-model="s.selfUse">符合自住滿6年：400萬免稅、超額10%</label><label v-if="s.selfUse">設籍居住起日（未填暫按取得日）<input type="date" v-model="s.selfUseStart"></label><label class="check"><input type="checkbox" v-model="s.involuntary">符合公告非自願出售事由</label><label class="check"><input type="checkbox" v-model="s.repurchase">一併試算重購退稅</label></template>
 <div v-if="s.repurchase" class="subsection"><div class="fields"><num-field label="重購價額" v-model="s.repurchasePrice"></num-field><label>重購登記日／預計日<input type="date" v-model="s.repurchaseDate"></label></div><label>重購時序<select v-model="s.repurchaseStatus"><option value="pending">先預留稅款，未來退稅另列</option><option value="credited">已先購後售，本次申報扣抵</option></select></label></div></details>
 <details v-if="old&&s.property!=='land'" class="subsection" id="old-details"><summary>舊制申報方式與房屋所得 <span>不影響交割實拿</span></summary><label>申報估算方式<select v-model="s.oldMode" id="old-mode"><option value="actual">核實：有成交與成本資料</option><option value="standard" :disabled="info.underlying!=='buy'">非核實：成本不明，參考標準率</option></select></label>
 <div class="fields"><num-field label="出售時房屋評定現值" unit="元" v-model="s.saleHouseValue"></num-field><num-field label="出售時公告土地現值" unit="元" v-model="s.saleLandValue"></num-field></div>
 <template v-if="s.oldMode==='standard'"><div class="fields"><label>縣市<select v-model="oldCity" id="old-city"><option value="">請選擇</option><option v-for="(v,k) in taxData" :value="k">{{cityLabels[k]}}</option></select></label><label v-if="oldCity">行政區<select v-model="district" id="old-district"><option value="">請選擇</option><option v-for="(v,k) in taxData[oldCity].districts" :value="k">{{k}} · {{v}}%</option></select></label><num-field label="標準率（自動帶入，可改）" unit="%" v-model="s.oldStandardRate"></num-field></div><label class="check"><input type="checkbox" v-model="s.oldLuxury">單價已達高價門檻：改用高價住宅推計</label><p class="muted">參考114年度標準，按總價自動判斷高價門檻；涉及車位單價請按實際分拆核對。標準率是所得額比例，不是稅率。</p></template>
-<div v-if="info.underlying!=='buy'" class="fields"><num-field label="取得時房屋評定現值" v-model="s.acquireHouseValue"></num-field><num-field label="房屋成交收入占比" unit="%" v-model="s.oldHouseRatio"></num-field><num-field label="房屋可扣費用" v-model="s.oldHouseExpense"></num-field><num-field label="房屋額外繼承負擔" v-model="s.oldHouseMortgageExtra"></num-field></div></details>
+<div v-if="info.underlying!=='buy'" class="fields"><num-field label="取得時房屋評定現值" v-model="s.acquireHouseValue"></num-field><num-field label="房屋成交收入占比" unit="%" v-model="s.oldHouseRatio" hint="未填則按上方房屋、土地現值比例計算"></num-field><num-field label="房屋可扣費用" v-model="s.oldHouseExpense"></num-field><num-field label="房屋額外繼承負擔" v-model="s.oldHouseMortgageExtra"></num-field></div></details>
 <details class="subsection"><summary>身分與特殊取得 <span>一般買賣免填</span></summary><label>納稅身分<select v-model="s.residency"><option value="resident">境內居住個人</option><option value="nonresident">非境內居住個人</option></select></label><num-field v-if="info.underlying!=='buy'" label="CPI調整漲幅" unit="%" :min="-99.99" v-model="s.cpi"></num-field><template v-if="info.underlying==='inherit'&&!old"><label class="check"><input type="checkbox" v-model="s.mortgageExtraEnabled">計入已核對的繼承額外房貸負擔</label><num-field v-if="s.mortgageExtraEnabled" label="可額外扣除的繼承負擔" v-model="s.mortgageExtra"></num-field></template><label class="check" v-if="info.underlying==='inherit'&&info.origin>='2016-01-01'&&s.predecessorDate<'2016-01-01'"><input type="checkbox" v-model="s.inheritElectNew">符合自住要件，選擇新制試算</label></details>
 </section>
 <div class="actions calculate-actions"><button class="primary calculate-button" id="calculate" @click="submit">{{purpose==='net'?'回推參考售價':'算出預估實拿'}}</button><p>結果會列出已扣款項與未提供資料，方便逐項核對。</p></div>
@@ -390,20 +392,20 @@
 <div id="tax-report-card" class="premium-export-card"><div class="premium-content">
 <div class="report-brand-header"><div class="report-brand-title"><span class="brand-text">宏國地政</span><span class="brand-divider">|</span><span class="brand-text">易丞地政</span></div><div class="report-brand-subtitle">出售實拿預估</div></div>
 <div class="report-status">{{demo?'TEST ONLY｜虛構教學範例':'預估金額｜依目前資料試算'}}<br><span v-if="result.missing.length">有 {{result.missing.length}} 項未提供，估算方式詳見下方</span></div>
-<div class="big-number-box"><div class="big-number-label">{{netLabel}}</div><div class="big-number-flex"><span id="net-result" class="big-number-val" :class="{'loss-val':result.netCash<0}">{{money(result.netCash)}}</span><span class="big-number-unit">萬元</span></div><div v-if="result.old" class="old-tax-note">未扣個人綜合所得稅</div></div>
+<div class="big-number-box"><div class="big-number-label">{{netLabel}}</div><div class="big-number-flex"><span id="net-result" class="big-number-val" :class="{'loss-val':result.netCash<0}">{{money(result.netCash)}}</span><span class="big-number-unit">萬元</span></div><div v-if="result.old" class="old-tax-note">{{result.landOnly?'舊制土地免納所得稅':'未扣個人綜合所得稅'}}</div></div>
 <div class="profit-grid"><div :class="{'profit-loss':result.profit<0,'profit-gain':result.profit>0}"><span>{{profitLabel}}</span><strong id="profit-result">{{result.profit===null?'待補本金':money(Math.abs(result.profit))+' 萬'}}</strong></div><div :class="{'profit-loss':result.roi<0,'profit-gain':result.roi>0}"><span>成本投報率 · 非年化</span><strong id="roi-result">{{result.roi===null?(result.invested===0?'不適用':'待補本金'):percent(result.roi)+'%'}}</strong></div></div>
-<p class="profit-note">{{result.old?'未扣個人綜所稅。':''}}損益＝售價－實際投入成本－出售費用－土增稅－本次預留所得稅；房貸本金不重複扣。未填費用暫不列入。</p>
+<p class="profit-note">{{result.old&&!result.landOnly?'未扣個人綜所稅。':''}}損益＝售價－實際投入成本－出售費用－土增稅－本次預留所得稅；房貸本金不重複扣。未填費用暫不列入。</p>
 <div v-if="result.invested!==null" class="data-row"><span class="data-label">投入成本合計<br><small>本金＋取得改良＋其他投入</small></span><span class="data-value">{{money(result.invested)}} 萬</span></div>
 <div v-if="result.profit!==null&&result.deferredRefundYuan" class="data-row"><span class="data-label">退稅實現後預估損益</span><span class="data-value">{{money(result.eventualProfit)}} 萬</span></div>
 <div class="data-row"><span class="data-label">{{purpose==='net'?'回推參考售價':'預計成交價／權利收款'}}</span><span class="data-value">{{money(result.price)}} 萬</span></div><div v-if="purpose==='net'" class="data-row"><span class="data-label">目標實拿</span><span class="data-value">{{money(targetNet)}} 萬</span></div>
-<div class="section-title">這些款項已扣除</div><div class="data-row" v-for="row in cashRows"><span class="data-label">{{row.label}}<small v-if="result.missing.includes(row.key)" class="missing-note">未提供，暫估0</small></span><span class="data-value">{{money(row.value)}} 萬</span></div>
+<div class="section-title">實際支出（已從實拿扣除）</div><div class="data-row" v-for="row in cashRows"><span class="data-label">{{row.label}}<small v-if="result.missing.includes(row.key)" class="missing-note">未提供，暫估0</small></span><span class="data-value">{{money(row.value)}} 萬</span></div>
 <div class="section-title">試算條件</div><div class="data-row"><span class="data-label">標的／取得方式</span><span class="data-value">{{propertyLabel}}／{{acquisitionLabel}}</span></div><div class="data-row"><span class="data-label">取得／出售日期</span><span class="data-value">{{s.acquireDate}}<br>{{s.saleDate}}</span></div><div class="data-row"><span class="data-label">適用稅制</span><span class="data-value">{{result.old?'舊制':('房地合一2.0 · '+result.taxRate+'%')}}</span></div>
-<template v-if="!result.old"><div class="data-row"><span class="data-label">取得成本／改良成本</span><span class="data-value">{{money(result.acquisitionCost)}}／{{money(result.cashCosts)}} 萬</span></div><div class="data-row"><span class="data-label">稅務費用扣除</span><span class="data-value">{{money(result.deductibleSell)}} 萬<br><small>{{s.expenseMode==='statutory'?'3%／上限30萬':'輸入的合格費用'}}</small></span></div><div class="data-row"><span class="data-label">土地漲價減除</span><span class="data-value">{{money(result.landDeduction)}} 萬</span></div><div class="data-row"><span class="data-label">課稅所得／預估所得稅</span><span class="data-value">{{money(result.taxable)}}／{{money(result.baseTaxYuan/10000)}} 萬</span></div></template>
-<div v-else class="report-timing"><strong>{{s.oldMode==='standard'?'非核實標準參考':'核實估算'}}</strong><p>{{oldGuide}}</p><p v-if="result.oldIncomeReady&&s.property!=='land'">房屋財產交易所得參考：{{money(result.income)}} 萬<br><small>這是所得額，不是應繳稅額；綜所稅未納入本次實拿。</small></p><small v-else-if="s.property!=='land'">房屋現值／成本尚未備齊，房屋所得待補；不影響上方交割現金試算。</small><small v-if="s.oldMode==='standard'">{{s.oldStandardSource||'行政區標準率尚未提供'}}；依實際出售年度公告核對。</small></div>
+<template v-if="!result.old"><div class="section-title">房地合一稅怎麼算</div><div class="data-row"><span class="data-label">{{s.property==='presale'?'換約收款':'成交價'}}</span><span class="data-value">{{money(result.price)}} 萬</span></div><div class="data-row"><span class="data-label">－取得成本</span><span class="data-value">{{money(result.acquisitionCost)}} 萬</span></div><div class="data-row"><span class="data-label">－取得費用與改良<br><small>契稅、代書、規費、裝潢等</small></span><span class="data-value">{{money(result.cashCosts)}} 萬</span></div><div v-if="result.mortgageExtra" class="data-row"><span class="data-label">－繼承額外房貸負擔</span><span class="data-value">{{money(result.mortgageExtra)}} 萬</span></div><div class="data-row" id="expense-row"><span class="data-label">－出售費用（擇一扣除）<br><small>{{expenseNote}}</small></span><span class="data-value">{{money(result.deductibleSell)}} 萬</span></div><div v-if="result.extraLand" class="data-row"><span class="data-label">－超額土增稅</span><span class="data-value">{{money(result.extraLand)}} 萬</span></div><div class="data-row"><span class="data-label">＝{{result.income<0?'交易損失':'交易所得'}}</span><span class="data-value">{{money(Math.abs(result.income))}} 萬</span></div><div v-if="result.lossUsed" class="data-row"><span class="data-label">－前3年交易損失</span><span class="data-value">{{money(result.lossUsed)}} 萬</span></div><div v-if="s.property!=='presale'" class="data-row"><span class="data-label">－土地漲價總數額<small v-if="result.missing.includes('landIncrement')" class="missing-note">未提供，暫扣0，稅額可能偏高</small></span><span class="data-value">{{money(result.landDeduction)}} 萬</span></div><div v-if="s.selfUse" class="data-row"><span class="data-label">－自住免稅額（上限400萬）</span><span class="data-value">{{money(result.selfExempt)}} 萬</span></div><div class="data-row"><span class="data-label">課稅所得 × {{result.taxRate}}%<br><small>預估房地合一稅</small></span><span class="data-value">{{money(result.taxable)}}／{{money(result.baseTaxYuan/10000)}} 萬</span></div></template>
+<div v-else class="report-timing"><strong>{{result.landOnly?'舊制土地交易所得免納所得稅':s.oldMode==='standard'?'非核實標準參考':'核實估算'}}</strong><p v-if="!result.landOnly">{{oldGuide}}</p><p v-if="result.oldIncomeReady&&s.property!=='land'">房屋財產交易所得參考：{{money(result.income)}} 萬<br><small>這是所得額，不是應繳稅額；綜所稅未納入本次實拿。</small></p><small v-else-if="s.property!=='land'">房屋現值／成本尚未備齊，房屋所得待補；不影響上方交割現金試算。</small><small v-if="s.oldMode==='standard'&&!result.landOnly">{{s.oldStandardSource||'行政區標準率尚未提供'}}；依實際出售年度公告核對。</small></div>
 <div v-if="s.repurchase" class="report-timing"><strong>預估後續退稅 {{yuan(result.deferredRefundYuan)}}</strong><p>尚未列入目前實拿。退稅實現後約 {{money(result.eventualNet)}} 萬。</p></div>
 <details class="chart-detail" data-html2canvas-ignore="true"><summary>查看款項比例</summary><div class="chart-wrapper"><canvas id="exportPieChart"></canvas></div></details>
 <div class="report-warnings"><strong>未提供項目與預估警語</strong><ul><li v-for="item in reportWarnings">{{item}}</li></ul></div>
-<div class="report-footer">{{generatedAt}} ｜ {{version}}<br>規則查核115/09/16；詳細官方依據見頁面連結。</div>
+<div class="report-footer">{{generatedAt}} ｜ {{version}}<br>規則查核115/11/30；詳細官方依據見頁面連結。</div>
 </div></div>
 <div class="export-actions"><button class="gold" @click="downloadJPG">下載預估圖卡</button><button @click="copyReport">複製報告文字</button><button @click="openOfficialLine">官方LINE</button></div><p class="muted" role="status">{{exportMessage}}</p><textarea v-if="copyFallback" readonly :value="copyFallback" rows="10" aria-label="手動複製報告"></textarea>
 </template>
@@ -419,7 +421,7 @@
 <script>
 (function(global){
 'use strict';
-const VERSION='HG-TAX-20260916-R3';
+const VERSION='HG-TAX-20261130-R4';
 const n=v=>v===null||v===undefined||(typeof v==='string'&&!v.trim())?null:Number(v);
 const amount=v=>Number(v)||0;
 const floorYuan=w=>Math.floor(Math.max(0,w)*10000+1e-7);
@@ -430,7 +432,10 @@ function period(a,b){a=date(a);b=date(b);if(!a||!b||b<a)return null;let years=b.
 function dateInfo(s){const underlying=s.acquisition==='spouse'?s.spouseSource:s.acquisition;const origin=s.acquisition==='spouse'?s.spouseAcquireDate:s.acquireDate;const holdingStart=underlying==='inherit'?s.predecessorDate:origin;return {underlying,origin,holdingStart,regimeDate:holdingStart,regime:s.property==='presale'?'new':(date(holdingStart)&&holdingStart<'2016-01-01'&&!s.inheritElectNew?'old':'new')};}
 function incomeTax(w,year){const bounds=year===2026?[61,138,277,519]:[59,133,266,498];const rates=[.05,.12,.2,.3,.4];let total=0,prev=0;for(let i=0;i<5;i++){const top=i<4?bounds[i]:Infinity;total+=Math.max(0,Math.min(w,top)-prev)*rates[i];prev=top;if(w<=top)break;}return floorYuan(total);}
 function rate(s,info){const a=date(info.holdingStart),b=date(s.saleDate);if(!a||!b||b<a)return null;if(s.residency==='nonresident')return b<=addYears(a,2)?45:35;if(s.selfUse)return 10;if(s.involuntary&&b<=addYears(a,5))return 20;return b<=addYears(a,2)?45:b<=addYears(a,5)?35:b<=addYears(a,10)?20:15;}
-const costKeys=['deedTax','stampTax','buyEscrow','buyAgent','renovation'];
+const costKeys=['deedTax','stampTax','buyEscrow','buyAgent','buyBroker','buyOther','renovation'];
+// 申報作業要點第13點：預售屋限購入必要費用；土地無契稅
+const costKeysFor=s=>s.property==='presale'?['buyEscrow','buyAgent','buyBroker','buyOther']:s.property==='land'?costKeys.filter(k=>k!=='deedTax'):costKeys;
+const fmt=v=>(Math.round(v*10000)/10000).toLocaleString('zh-TW',{maximumFractionDigits:4});
 const saleKeys=['brokerRate','sellAgent','otherSell'];
 function validate(s,reverse=false){
  const errors=[],warnings=[],missing=[],info=dateInfo(s),old=info.regime==='old',pre=s.property==='presale';
@@ -452,16 +457,21 @@ function validate(s,reverse=false){
  if(info.underlying!=='buy'&&!old){check('assessed','取得時房地現值');}
  if(info.underlying!=='buy'&&s.property!=='land'){
   const v=n(s.cpi);if(v===null)missing.push('cpi');else if(!Number.isFinite(v)||v<=-100||v>1000)errors.push('CPI漲幅須大於-100%');
-  if(old){check('acquireHouseValue','取得時房屋現值');check('oldHouseRatio','房屋收入比例',false,100);check('oldHouseExpense','房屋可扣費用');check('oldHouseMortgageExtra','房屋額外繼承負擔');if(n(s.oldHouseRatio)===0)errors.push('房屋收入比例須大於0');if(info.underlying!=='inherit'&&amount(s.oldHouseMortgageExtra)>0)errors.push('一般贈與不能扣繼承房貸負擔');warnings.push('房屋實際成交價、費用分攤及CPI依115/07/15令核對；尚未查明的房屋所得不作核定結論。');}
+  if(old){check('acquireHouseValue','取得時房屋現值');check('saleHouseValue','出售時房屋現值');check('saleLandValue','出售時土地現值');if(n(s.oldHouseRatio)!==null||n(s.saleHouseValue)===null||n(s.saleLandValue)===null)check('oldHouseRatio','房屋收入比例',false,100);check('oldHouseExpense','房屋可扣費用');check('oldHouseMortgageExtra','房屋額外繼承負擔');if(n(s.oldHouseRatio)===0)errors.push('房屋收入比例須大於0');if(info.underlying!=='inherit'&&amount(s.oldHouseMortgageExtra)>0)errors.push('一般贈與不能扣繼承房貸負擔');warnings.push('房屋實際成交價、費用分攤及CPI依115/07/15令核對；尚未查明的房屋所得不作核定結論。');}
  }
- const costs=pre?['buyEscrow','buyAgent']:costKeys;
+ const costs=costKeysFor(s);
  if(!old||s.oldMode==='actual')costs.forEach(k=>check(k,k));
  [...saleKeys,...(s.sellEscrowAuto?[]:['sellEscrow']),...(pre?[]:['landTax','payoff']),...(!old?[...(pre?[]:['landIncrement','extraLandTax']),'lossCarry']:[])].forEach(k=>check(k,k,false,k==='brokerRate'?99.99:1e8));
  if(!pre&&n(s.extraLandTax)!==null&&n(s.landTax)!==null&&amount(s.extraLandTax)>amount(s.landTax))errors.push('額外可扣土增稅不可超過實繳土增稅');
+ if(!old&&!pre&&amount(s.extraLandTax)>0&&n(s.landTax)===null)errors.push('填寫額外可扣超額土增稅前，請先填土地增值稅');
+ if(!old&&!pre&&amount(s.landTax)>0&&n(s.landIncrement)===null)warnings.push('已填土地增值稅，但未填「土地漲價總數額」：土增稅本身不能抵房地合一稅，能扣的是土地漲價總數額（按公告現值計算）。本次先扣0，稅額會偏高，補填後再看。');
+ if(amount(s.brokerRate)>6)warnings.push('服務費率超過6%：仲介向買賣雙方收取的報酬合計上限為成交價6%，請確認費率。');
+ if(info.underlying==='inherit')warnings.push('連續繼承（前一手也是繼承取得）請填直接前一手的取得日；更前一手的持有期間可另行併計，須個案核對。');
+ if(!old&&!s.selfUse){const a=date(info.holdingStart),b=date(s.saleDate);if(a&&b)for(const y of (s.residency==='nonresident'?[2]:[2,5,10]))if(addYears(a,y).getTime()===b.getTime())warnings.push('出售登記日恰為持有滿'+y+'年當日，本工具採較高一級稅率保守估算；登記日延後即可能適用較低稅率，請先向國稅局確認。');}
  if(s.mortgageExtraEnabled){check('mortgageExtra','繼承房貸額外負擔');if(info.underlying!=='inherit')errors.push('房貸額外負擔僅適用繼承');warnings.push('繼承額外負擔依本人實際清償及憑證估列，不等於整筆貸款餘額。');}
  if(old){
   if(s.residency!=='resident')errors.push('非居住者舊制須另案核算');
-  warnings.push('舊制實拿尚未扣除個人綜合所得稅；本工具不估算客戶會增加多少綜所稅。');
+  warnings.push(s.property==='land'?'舊制土地交易所得免納所得稅（所得稅法第4條第1項第16款），仍須繳土地增值稅。':'舊制實拿尚未扣除個人綜合所得稅；本工具不估算客戶會增加多少綜所稅。');
   if(s.property!=='land'){
    if(info.underlying==='buy'){check('saleHouseValue','出售時房屋現值');if(s.oldMode==='actual'||s.oldLuxury)check('saleLandValue','出售時土地現值');}
    if(s.oldMode==='standard'){
@@ -484,8 +494,6 @@ function validate(s,reverse=false){
   if(s.repurchaseStatus==='credited'&&(!p||!t||p>t))errors.push('申報扣抵限先購後售，請填有效重購日；尚未購買請選退稅另列');
   warnings.push('重購退稅按自住及2年期間等條件估算；未實現退稅不計入目前實拿，重購後5年需符合列管規定。');
  }
- if(!old&&s.expenseMode==='actual')warnings.push('出售費用按輸入金額估列稅務扣除，仍須合格憑證；不合格部分會提高稅額。');
- if(!old&&s.expenseMode==='statutory')warnings.push('稅務出售費用採3%且上限30萬；現金支出依實際服務費等另計。');
  if(pre)warnings.push('預售換約須另核對112/07/01起轉讓限制；試算不代表可合法換約。');
  if(reverse&&amount(s.brokerRate)+(s.sellEscrowAuto?.03:0)+(!old&&s.expenseMode==='statutory'?(rate(s,info)||0):0)>=100)errors.push('服務費率過高，無法回推合理售價');
  return {errors:[...new Set(errors)],warnings:[...new Set(warnings)],missing:[...new Set(missing)],info};
@@ -494,7 +502,7 @@ function calculate(s,priceOverride){
  const checked=validate(s,priceOverride!==undefined); if(checked.errors.length)return {ok:false,...checked};
  const price=priceOverride===undefined?n(s.price):Number(priceOverride);if(!Number.isFinite(price)||price<0)return {ok:false,errors:['售價無效'],warnings:[],missing:[]};
  const info=checked.info,old=info.regime==='old',landOnly=s.property==='land',pre=s.property==='presale';
- const cashCosts=(pre?['buyEscrow','buyAgent']:costKeys).reduce((sum,k)=>sum+amount(s[k]),0);
+ const cashCosts=costKeysFor(s).reduce((sum,k)=>sum+amount(s[k]),0);
  const acquisitionCost=info.underlying==='buy'?amount(s.buyPrice):amount(s.assessed)*(1+amount(s.cpi)/100);
  const mortgageExtra=s.mortgageExtraEnabled?amount(s.mortgageExtra):0;
  const ratio=amount(s.saleHouseValue)/(amount(s.saleHouseValue)+amount(s.saleLandValue)||1);
@@ -502,23 +510,32 @@ function calculate(s,priceOverride){
  const escrow=s.sellEscrowAuto?roundWan(price*.0003):amount(s.sellEscrow);
  const sellExpense=broker+escrow+amount(s.sellAgent)+amount(s.otherSell);
  const statutory=Math.min(price*.03,30);
- const deductibleSell=old?sellExpense:s.expenseMode==='statutory'?statutory:sellExpense;
+ // 申報作業要點第15點：實際費用（須有憑證）與「成交價3%、上限30萬」擇一，不得併計
+ const expenseBasis=old||(s.expenseMode!=='statutory'&&sellExpense>statutory)?'actual':'statutory';
+ const deductibleSell=expenseBasis==='actual'?sellExpense:statutory;
  const landTax=pre?0:amount(s.landTax),payoff=pre?0:amount(s.payoff);
- let income=0,taxable=0,baseTaxYuan=0,taxRate=null,landDeduction=0;
+ let income=0,taxable=0,baseTaxYuan=0,taxRate=null,landDeduction=0,lossUsed=0,selfExempt=0,tradeLoss=0;
+ const extraLand=pre||old?0:amount(s.extraLandTax),warnings=[...checked.warnings];
+ const autoRatio=n(s.oldHouseRatio)===null&&n(s.saleHouseValue)!==null&&n(s.saleLandValue)!==null;
+ const taxWith=deduct=>{const inc=price-acquisitionCost-cashCosts-mortgageExtra-deduct-extraLand,loss=Math.min(amount(s.lossCarry),Math.max(0,inc)),land=Math.min(pre?0:amount(s.landIncrement),Math.max(0,inc)-loss),rest=Math.max(0,inc-loss-land),free=s.selfUse?Math.min(400,rest):0,tx=rest-free;return {income:inc,lossUsed:loss,landDeduction:land,selfExempt:free,taxable:tx,taxYuan:floorYuan(tx*rate(s,info)/100)};};
  if(old){
   if(!landOnly){
    if(s.oldMode==='standard')income=s.oldLuxury?price*ratio*.20:amount(s.saleHouseValue)/10000*amount(s.oldStandardRate)/100;
    else if(info.underlying==='buy')income=(price-acquisitionCost-cashCosts-sellExpense-landTax)*ratio;
-   else income=price*amount(s.oldHouseRatio)/100-amount(s.acquireHouseValue)*(1+amount(s.cpi)/100)-amount(s.oldHouseExpense)-amount(s.oldHouseMortgageExtra);
+   else income=price*(autoRatio?ratio:amount(s.oldHouseRatio)/100)-amount(s.acquireHouseValue)*(1+amount(s.cpi)/100)-amount(s.oldHouseExpense)-amount(s.oldHouseMortgageExtra);
    income=Math.max(0,income);
    baseTaxYuan=0; // 舊制只顯示交割現金，不估算綜所稅
   }
  }else{
-  income=price-acquisitionCost-cashCosts-mortgageExtra-deductibleSell-(pre?0:amount(s.extraLandTax));
-  landDeduction=Math.min(pre?0:amount(s.landIncrement),Math.max(0,income));
-  taxable=Math.max(0,income-landDeduction-amount(s.lossCarry));
-  if(s.selfUse)taxable=Math.max(0,taxable-400);
-  taxRate=rate(s,info);baseTaxYuan=floorYuan(taxable*taxRate/100);
+  const main=taxWith(deductibleSell);
+  ({income,lossUsed,landDeduction,selfExempt,taxable}=main);
+  taxRate=rate(s,info);baseTaxYuan=main.taxYuan;tradeLoss=Math.max(0,-income);
+  const diff=Math.abs(taxWith(statutory).taxYuan-taxWith(sellExpense).taxYuan),diffText=diff>0?'約差 '+diff.toLocaleString('en-US')+' 元':'';
+  const cap='「成交價3%、上限30萬」的 '+fmt(statutory)+' 萬';
+  if(expenseBasis==='actual')warnings.push('出售費用擇一扣除：實際費用 '+fmt(sellExpense)+' 萬高於'+cap+'，本次只扣實際費用，不再另扣3%。須備仲介費發票等合格憑證，且限出售必要費用；沒有憑證只能扣 '+fmt(statutory)+' 萬'+(diffText?'，稅額'+diffText+'。':'。'));
+  else if(s.expenseMode==='statutory'&&sellExpense>statutory)warnings.push('出售費用擇一扣除：已選沒有憑證，本次只扣'+cap+'；服務費等實際支出 '+fmt(sellExpense)+' 萬只影響實拿，不另抵稅。有合格憑證可改扣實際費用'+(diffText?'，稅額'+diffText+'。':'。'));
+  else warnings.push('出售費用擇一扣除：實際費用 '+fmt(sellExpense)+' 萬未超過'+cap+'，本次只扣 '+fmt(statutory)+' 萬，服務費等不再另扣（仍從實拿扣現金）。');
+  if(tradeLoss>0)warnings.push('本次試算為交易損失 '+fmt(tradeLoss)+' 萬：沒有房地合一稅，仍須在期限內申報；損失得自交易日後3年內的房地交易所得減除。');
  }
  const reliefYuan=s.repurchase?Math.min(baseTaxYuan,Math.floor(baseTaxYuan*Math.min(amount(s.repurchasePrice)/Math.max(price,0.0001),1)+1e-7)):0;
  const creditedYuan=s.repurchase&&s.repurchaseStatus==='credited'?reliefYuan:0;
@@ -531,19 +548,19 @@ function calculate(s,priceOverride){
  const roi=invested!==null&&invested>0?profit/invested*100:null;
  const eventualProfit=profit===null?null:roundWan(profit+deferredRefundYuan/10000);
  const cashReady=true;
- const oldIncomeReady=!old||landOnly||(info.underlying==='buy'?(s.oldMode==='standard'?(n(s.saleHouseValue)!==null&&(s.oldLuxury?n(s.saleLandValue)!==null:n(s.oldStandardRate)!==null)):(n(s.buyPrice)!==null&&n(s.saleHouseValue)!==null&&n(s.saleLandValue)!==null)):(n(s.acquireHouseValue)!==null&&n(s.oldHouseRatio)!==null));
- return {ok:true,...checked,price,old,oldIncomeReady,taxRate,period:period(info.holdingStart,s.saleDate),acquisitionCost,cashCosts,mortgageExtra,sellExpense,broker,escrow,deductibleSell,statutory,landTax,payoff,ratio,income,taxable,landDeduction,baseTaxYuan,reliefYuan,creditedYuan,taxReserveYuan,deferredRefundYuan,finalTaxYuan,beforeReserve,netCash:net,eventualNet:net+deferredRefundYuan/10000,profitBasis,invested,profit,roi,eventualProfit,cashReady};
+ const oldIncomeReady=!old||landOnly||(info.underlying==='buy'?(s.oldMode==='standard'?(n(s.saleHouseValue)!==null&&(s.oldLuxury?n(s.saleLandValue)!==null:n(s.oldStandardRate)!==null)):(n(s.buyPrice)!==null&&n(s.saleHouseValue)!==null&&n(s.saleLandValue)!==null)):(n(s.acquireHouseValue)!==null&&(n(s.oldHouseRatio)!==null||autoRatio)));
+ return {ok:true,...checked,warnings:[...new Set(warnings)],price,old,landOnly,oldIncomeReady,expenseBasis,extraLand,lossUsed,selfExempt,tradeLoss,taxRate,period:period(info.holdingStart,s.saleDate),acquisitionCost,cashCosts,mortgageExtra,sellExpense,broker,escrow,deductibleSell,statutory,landTax,payoff,ratio,income,taxable,landDeduction,baseTaxYuan,reliefYuan,creditedYuan,taxReserveYuan,deferredRefundYuan,finalTaxYuan,beforeReserve,netCash:net,eventualNet:net+deferredRefundYuan/10000,profitBasis,invested,profit,roi,eventualProfit,cashReady};
 }
 function reverse(s,target){const checked=validate(s,true);if(checked.errors.length)return {ok:false,errors:checked.errors};if(!Number.isFinite(Number(target))||Number(target)<=0)return {ok:false,errors:['目標實拿須大於0']};let lo=0,hi=Math.max(100,Number(target)*2),max=1e8;const f=p=>calculate(s,p).netCash;while(hi<max&&f(hi)<target)hi=Math.min(hi*2,max);if(f(hi)<target)return {ok:false,errors:['合理上限內找不到參考售價，請檢查條件']};for(let i=0;i<90&&hi-lo>.000000001;i++){const mid=(lo+hi)/2;if(f(mid)>=target)hi=mid;else lo=mid;}let yuan=Math.ceil(hi*10000-1e-7);let result=calculate(s,yuan/10000);while(result.netCash<target&&yuan<max*10000){yuan++;result=calculate(s,yuan/10000);}return {ok:true,price:yuan/10000,result};}
-const api={VERSION,n,date,addYears,period,dateInfo,incomeTax,rate,validate,calculate,reverse,costKeys,saleKeys};if(typeof module!=='undefined'&&module.exports)module.exports=api;global.TaxEngine=api;
+const api={VERSION,n,date,addYears,period,dateInfo,incomeTax,rate,validate,calculate,reverse,costKeys,costKeysFor,saleKeys};if(typeof module!=='undefined'&&module.exports)module.exports=api;global.TaxEngine=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
 
 </script>
 <script>
 const {createApp,ref,reactive,computed,watch,nextTick,onMounted}=Vue;
 const E=TaxEngine;
-const defaults=()=>({investmentExtra:null,investmentBasis:null,property:'existing',residency:'resident',acquisition:'buy',spouseSource:'buy',acquireDate:'',saleDate:new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'}),spouseAcquireDate:'',predecessorDate:'',inheritElectNew:false,price:null,presaleTotal:null,buyPrice:null,assessed:null,acquireHouseValue:null,cpi:null,mortgageExtraEnabled:false,mortgageExtra:null,mortgageExtraConfirmed:false,deedTax:null,stampTax:null,buyEscrow:null,buyAgent:null,renovation:null,brokerRate:4,sellAgent:null,otherSell:null,sellEscrow:null,sellEscrowAuto:true,expenseMode:'statutory',expenseConfirmed:false,landIncrement:null,landTax:null,payoff:null,extraLandTax:null,lossCarry:null,oldMode:'actual',oldHouseRatio:null,oldHouseExpense:null,oldHouseMortgageExtra:null,oldHouseAllocationConfirmed:false,saleHouseValue:null,saleLandValue:null,oldStandardRate:null,oldStandardConfirmed:false,oldStandardSource:'',oldLuxury:false,oldAreaPing:null,oldTaxMethod:'rate',oldRate:null,otherIncome:null,selfUse:false,selfUseStart:'',selfUseConfirmed:false,involuntary:false,involuntaryConfirmed:false,repurchase:false,repurchasePrice:null,repurchaseDate:'',repurchaseStatus:'pending',repurchaseConfirmed:false,creditConfirmed:false,presaleAllowed:false});
-const costFields=[{key:'deedTax',label:'取得契稅'},{key:'stampTax',label:'取得印花稅'},{key:'buyEscrow',label:'取得履保費'},{key:'buyAgent',label:'取得代書費'},{key:'renovation',label:'合格裝潢／改良成本'}];
+const defaults=()=>({investmentExtra:null,investmentBasis:null,property:'existing',residency:'resident',acquisition:'buy',spouseSource:'buy',acquireDate:'',saleDate:new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'}),spouseAcquireDate:'',predecessorDate:'',inheritElectNew:false,price:null,presaleTotal:null,buyPrice:null,assessed:null,acquireHouseValue:null,cpi:null,mortgageExtraEnabled:false,mortgageExtra:null,mortgageExtraConfirmed:false,deedTax:null,stampTax:null,buyEscrow:null,buyAgent:null,buyBroker:null,buyOther:null,renovation:null,brokerRate:4,sellAgent:null,otherSell:null,sellEscrow:null,sellEscrowAuto:true,expenseMode:'auto',expenseConfirmed:false,landIncrement:null,landTax:null,payoff:null,extraLandTax:null,lossCarry:null,oldMode:'actual',oldHouseRatio:null,oldHouseExpense:null,oldHouseMortgageExtra:null,oldHouseAllocationConfirmed:false,saleHouseValue:null,saleLandValue:null,oldStandardRate:null,oldStandardConfirmed:false,oldStandardSource:'',oldLuxury:false,oldAreaPing:null,oldTaxMethod:'rate',oldRate:null,otherIncome:null,selfUse:false,selfUseStart:'',selfUseConfirmed:false,involuntary:false,involuntaryConfirmed:false,repurchase:false,repurchasePrice:null,repurchaseDate:'',repurchaseStatus:'pending',repurchaseConfirmed:false,creditConfirmed:false,presaleAllowed:false});
+const costFields=[{key:'deedTax',label:'取得契稅'},{key:'stampTax',label:'取得印花稅'},{key:'buyEscrow',label:'取得履保費'},{key:'buyAgent',label:'取得代書費'},{key:'buyBroker',label:'買進仲介服務費'},{key:'buyOther',label:'規費／公證費／過戶前貸款利息'},{key:'renovation',label:'合格裝潢／改良成本',hint:'含土地改良、工程受益費、重劃費用；須有憑證'}];
 const NumField={props:{modelValue:[Number,String],label:String,unit:{default:'萬元'},id:String,min:{default:0},disabled:Boolean,hint:String},emits:['update:modelValue'],template:`<label class="num-field"><span>{{label}} <small>({{unit}})</small></span><input :id="id" type="number" step="any" :min="min" :value="modelValue===null?'':modelValue" :disabled="disabled" placeholder="未提供，可先試算" @input="$emit('update:modelValue',$event.target.value===''?null:Number($event.target.value))"><small v-if="hint">{{hint}}</small></label>`};
 createApp({components:{NumField},setup(){
             const isUnlocked = ref(false); 
@@ -661,14 +678,14 @@ const holdingText=computed(()=>E.period(info.value.holdingStart,s.saleDate)?.tex
 const old=computed(()=>info.value.regime==='old');
 const propertyLabel=computed(()=>({existing:'成屋與基地',land:'土地',presale:'預售權利'}[s.property]));
 const acquisitionLabel=computed(()=>({buy:'買賣',inherit:'繼承',gift:'一般贈與',spouse:'配偶贈與'}[s.acquisition]));
-const applicableCostFields=computed(()=>s.property==='presale'?costFields.filter(f=>['buyEscrow','buyAgent'].includes(f.key)):costFields);
+const applicableCostFields=computed(()=>costFields.filter(f=>E.costKeysFor(s).includes(f.key)));
 const money=v=>new Intl.NumberFormat('zh-TW',{maximumFractionDigits:4}).format(v||0);
 const yuan=v=>new Intl.NumberFormat('zh-TW',{style:'currency',currency:'TWD',maximumFractionDigits:0}).format(v||0);
 const percent=v=>new Intl.NumberFormat('zh-TW',{maximumFractionDigits:2,minimumFractionDigits:2}).format(v);
 const profitLabel=computed(()=>result.value?.profit===null?'預估買賣損益':result.value?.profit<0?'預估賠售損失':result.value?.profit===0?'買賣損益兩平':'預估獲利');
 const netLabel=computed(()=>old.value?'預估交割實拿':'預估稅後實拿');
 const oldGuide=computed(()=>info.value.underlying!=='buy'?'繼承／受贈按取得現值核算。':info.value.origin<'2012-08-01'?'101/08/01前取得：成本不明時，可先參考非核實標準。':'101/08/01起至104年底取得：優先依實際成交與成本核實。');
-const sources=[{label:'115/07/15舊制繼承受贈CPI新令',url:'https://law-out.mof.gov.tw/LawContent.aspx?id=GL011745'},{label:'房地合一課徵所得稅申報作業要點（115/04/21）',url:'https://law-out.mof.gov.tw/LawContent.aspx?id=GL009961'},{label:'財政部適用稅率',url:'https://www.etax.nat.gov.tw/etwmain/alien-tax-service/individual-house-land-transaction-tax/m75JLQo'},{label:'繼承房貸額外負擔扣除官方釋例',url:'https://www.mof.gov.tw/singlehtml/384fb3077bb349ea973e7fc6f13b6974?cntId=ae1948f2ee40413cb8a43bdaf65038f3'},{label:'自住與重購優惠可併用',url:'https://www.ntbca.gov.tw/singlehtml/9d087e8054ea4ea1a7dae372c99ce934?cntId=dce0fc24be7f40e4b596c561814b2442'},{label:'舊制繼承／配偶來源判斷',url:'https://law-out.mof.gov.tw/LawContent.aspx?id=GL010523'},{label:'114年度舊制標準率',url:'https://www.etax.nat.gov.tw/etwmain/tax-info/understanding/tax-q-and-a/national/individual-income-tax/taxation-scope/which-income/r8q3EDv'},{label:'房地合一先售後購退稅申辦',url:'https://www.gov.tw/News_Content_2_513428'}];
+const sources=[{label:'所得稅法第14條之6（費用3%、上限30萬）',url:'https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=G0340003&flno=14-6'},{label:'115/07/15舊制繼承受贈CPI新令',url:'https://law-out.mof.gov.tw/LawContent.aspx?id=GL011745'},{label:'房地合一課徵所得稅申報作業要點（115/04/21）',url:'https://law-out.mof.gov.tw/LawContent.aspx?id=GL009961'},{label:'財政部適用稅率',url:'https://www.etax.nat.gov.tw/etwmain/alien-tax-service/individual-house-land-transaction-tax/m75JLQo'},{label:'繼承房貸額外負擔扣除官方釋例',url:'https://www.ntbk.gov.tw/singlehtml/be0a39ab116c4ac586f934ef9f2cae66?cntId=0b30205cd2c2451eb73dd2c3d8a2bb2a'},{label:'自住與重購優惠可併用',url:'https://www.ntbca.gov.tw/singlehtml/9d087e8054ea4ea1a7dae372c99ce934?cntId=dce0fc24be7f40e4b596c561814b2442'},{label:'舊制繼承／配偶來源判斷',url:'https://law-out.mof.gov.tw/LawContent.aspx?id=GL010523'},{label:'114年度舊制標準率',url:'https://www.etax.nat.gov.tw/etwmain/tax-info/understanding/tax-q-and-a/national/individual-income-tax/taxation-scope/which-income/r8q3EDv'},{label:'房地合一先售後購退稅申辦',url:'https://www.gov.tw/News_Content_2_513428'}];
             const taxData = {
                 // 114年度個人出售房屋財產交易所得標準：有實際成交金額與原始取得成本者，優先採核實認定；無成本資料時才依標準率。
                 'Taipei': { 'luxury_price': 6000, 'luxury_unit': 120, 'districts': { '中山區': 50, '松山區': 50, '中正區': 50, '大安區': 50, '信義區': 50, '士林區': 48, '內湖區': 48, '大同區': 48, '南港區': 48, '北投區': 47, '萬華區': 47, '文山區': 47 } },
@@ -697,6 +714,7 @@ if(missing.includes('presaleTotal'))list.push('預售成交總價未提供，服
 list.push('服務費按'+(E.n(s.brokerRate)===null?4:s.brokerRate)+'%估算'+(s.sellEscrowAuto?'；履保費按收款萬分之三估算':'')+'，依實際約定調整。');
 if(r.profit===null)list.push('實際投入本金未提供，損益及投報率待補；實拿仍依現有資料估算。');else list.push('損益依實際投入本金與已填成本估算；'+(E.n(s.investmentExtra)===null?'持有利息、稅費等其他投入未提供，暫不扣除。':'其他投入已扣除。')+'成本投報率非年化、非自備款槓桿報酬；不含租金收益。房貸本金不重複列為損失，未來退稅另列。');if(info.value.underlying!=='buy')list.push('繼承／受贈現值僅供稅務計算，不當成實際投資成本；損益依另填的實際投入本金計算。');
 list.push(...r.warnings,'以上為預估，未提供資料、資格、憑證或核定結果可能使金額變動；非保證入帳。');return [...new Set(list)];});
+const expenseNote=computed(()=>{const r=result.value;if(!r||r.old)return '';const rest=r.sellExpense-r.broker-r.escrow,parts=['服務費 '+money(r.broker)];if(r.escrow)parts.push('履保費 '+money(r.escrow));if(rest>0.00005)parts.push('代書及其他 '+money(rest));const cap='「3%、上限30萬」的 '+money(r.statutory)+' 萬';return r.expenseBasis==='actual'?'採實際費用：'+parts.join('＋')+'（高於'+cap+'，二擇一不併計）':'採'+cap+(s.expenseMode==='statutory'?'（沒有憑證）':'（實際費用 '+money(r.sellExpense)+' 萬較低）')+'，服務費等不再另扣';});
 const cashRows=computed(()=>{const r=result.value;if(!r)return[];return [{label:'服務費（'+(E.n(s.brokerRate)===null?4:s.brokerRate)+'%）',value:r.broker,key:'brokerRate'},{label:'履保費',value:r.escrow,key:s.sellEscrowAuto?'':'sellEscrow'},{label:'代書及其他出售費用',value:Number(s.sellAgent||0)+Number(s.otherSell||0),key:r.missing.some(k=>['sellAgent','otherSell'].includes(k))?'otherSell':''},...(s.property==='presale'?[]:[{label:'土地增值稅',value:r.landTax,key:'landTax'},{label:'房貸清償',value:r.payoff,key:'payoff'}]),...(!r.old?[{label:'本次預留所得稅',value:r.taxReserveYuan/10000,key:''}]:[])];});
 function reset(){clearTimeout(timer);hasRun=false;busy=true;Object.assign(s,defaults());oldCity.value='';district.value='';targetNet.value=null;result.value=null;demo.value=false;stale.value=false;errors.value=[];copyFallback.value='';reverseMessage.value='';busy=false;}
 function prepared(price){const state={...s};if(price!==undefined)state.price=price;const t=taxData[oldCity.value];if(old.value&&s.oldMode==='standard'&&t){state.oldLuxury=!!s.oldLuxury||(Number(state.price)>=t.luxury_price);}return state;}
@@ -706,11 +724,11 @@ async function solve(){clearTimeout(timer);hasRun=true;errors.value=[];const r=E
 async function submit(){const ok=await (purpose.value==='net'?solve():run());if(ok&&window.innerWidth<=900)document.querySelector('.result-column')?.scrollIntoView({behavior:'smooth',block:'start'});}
 async function example(kind){reset();Object.assign(s,{acquireDate:'2020-06-02',saleDate:'2026-09-16',price:1800,buyPrice:1200,landTax:10,payoff:500,landIncrement:120});demo.value=true;if(kind==='self')Object.assign(s,{acquireDate:'2018-01-15',selfUse:true,selfUseStart:'2018-01-15',repurchase:true,repurchaseDate:'2027-01-15',repurchasePrice:2000,price:2500,buyPrice:1500});if(kind==='old')Object.assign(s,{acquireDate:'2014-01-15',saleHouseValue:1000000,saleLandValue:3000000});if(kind==='inherit')Object.assign(s,{acquisition:'inherit',predecessorDate:'2016-01-15',acquireDate:'2024-03-01',assessed:300,cpi:2});await nextTick();if(purpose.value==='net'){targetNet.value=1000;await solve();}else await run();}
 function drawChart(){if(chart){chart.destroy();chart=null;}if(typeof Chart==='undefined'||!result.value)return;const el=document.getElementById('exportPieChart');if(!el)return;const r=result.value;chart=new Chart(el,{type:'doughnut',data:{labels:['出售費用','土增稅','房貸','所得稅預留','實拿'],datasets:[{data:[r.sellExpense,r.landTax,r.payoff,r.taxReserveYuan/10000,Math.max(0,r.netCash)],backgroundColor:['#94a3b8','#f87171','#818cf8','#d4af37','#34d399'],borderColor:'#172136',borderWidth:2}]},options:{animation:false,responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:'#ffffff',font:{size:12},boxWidth:12}}}}});}
-function reportText(){const r=result.value;if(!r||stale.value)return '';const lines=['【宏國地政｜易丞地政】出售實拿預估',demo.value?'TEST ONLY｜虛構教學範例':'預估金額｜依目前資料試算',`${propertyLabel.value}／${acquisitionLabel.value}；取得 ${s.acquireDate}，出售 ${s.saleDate}`,r.old?'舊制：'+(s.oldMode==='actual'?'核實估算':'非核實標準參考'):'房地合一2.0：'+r.taxRate+'%',purpose.value==='net'?'目標實拿 '+money(targetNet.value)+' 萬元':'',`參考售價／權利收款 ${money(r.price)} 萬元`,...cashRows.value.map(x=>x.label+' '+money(x.value)+' 萬元'+(r.missing.includes(x.key)?'（未提供，暫估0）':'')),`${netLabel.value} ${money(r.netCash)} 萬元`,r.profit===null?'損益／投報率：請補實際投入本金':`${profitLabel.value} ${money(Math.abs(r.profit))} 萬元；成本投報率 ${r.roi===null?'本金為0，不適用':percent(r.roi)+'%（非年化）'}；投入成本合計 ${money(r.invested)} 萬元`,r.profit!==null&&r.deferredRefundYuan?`退稅實現後預估損益 ${money(r.eventualProfit)} 萬元`:'',r.old?'上述實拿及損益未扣個人綜合所得稅':`房地合一稅預估 ${yuan(r.baseTaxYuan)}`,r.old&&r.oldIncomeReady&&s.property!=='land'?`房屋財產交易所得參考 ${money(r.income)} 萬（是所得額，不是稅額）`:'',s.repurchase?`預估後續退稅 ${yuan(r.deferredRefundYuan)}（未列目前實拿）`:'','【未提供項目與估算說明】',...reportWarnings.value.map(x=>'• '+x),'產出 '+generatedAt.value+'｜'+version];if(r.old)lines.push(oldGuide.value);if(r.old&&s.oldMode==='standard')lines.push(s.oldStandardSource||'標準率未提供，房屋所得暫未估算');return lines.filter(Boolean).join('\n');}
+function reportText(){const r=result.value;if(!r||stale.value)return '';const lines=['【宏國地政｜易丞地政】出售實拿預估',demo.value?'TEST ONLY｜虛構教學範例':'預估金額｜依目前資料試算',`${propertyLabel.value}／${acquisitionLabel.value}；取得 ${s.acquireDate}，出售 ${s.saleDate}`,r.old?'舊制：'+(r.landOnly?'土地':s.oldMode==='actual'?'核實估算':'非核實標準參考'):'房地合一2.0：'+r.taxRate+'%',purpose.value==='net'?'目標實拿 '+money(targetNet.value)+' 萬元':'',`參考售價／權利收款 ${money(r.price)} 萬元`,...cashRows.value.map(x=>x.label+' '+money(x.value)+' 萬元'+(r.missing.includes(x.key)?'（未提供，暫估0）':'')),`${netLabel.value} ${money(r.netCash)} 萬元`,r.profit===null?'損益／投報率：請補實際投入本金':`${profitLabel.value} ${money(Math.abs(r.profit))} 萬元；成本投報率 ${r.roi===null?'本金為0，不適用':percent(r.roi)+'%（非年化）'}；投入成本合計 ${money(r.invested)} 萬元`,r.profit!==null&&r.deferredRefundYuan?`退稅實現後預估損益 ${money(r.eventualProfit)} 萬元`:'',r.old?(r.landOnly?'舊制土地交易所得免納所得稅':'上述實拿及損益未扣個人綜合所得稅'):`房地合一稅＝（售價 ${money(r.price)}－取得成本 ${money(r.acquisitionCost)}－取得費用與改良 ${money(r.cashCosts)}${r.mortgageExtra?'－繼承額外負擔 '+money(r.mortgageExtra):''}－出售費用 ${money(r.deductibleSell)}${r.extraLand?'－超額土增稅 '+money(r.extraLand):''}${r.lossUsed?'－前3年損失 '+money(r.lossUsed):''}${r.landDeduction?'－土地漲價總數額 '+money(r.landDeduction):''}${r.selfExempt?'－自住免稅 '+money(r.selfExempt):''}）萬 × ${r.taxRate}%＝${yuan(r.baseTaxYuan)}`,!r.old?'出售費用'+expenseNote.value:'',r.old&&r.oldIncomeReady&&s.property!=='land'?`房屋財產交易所得參考 ${money(r.income)} 萬（是所得額，不是稅額）`:'',s.repurchase?`預估後續退稅 ${yuan(r.deferredRefundYuan)}（未列目前實拿）`:'','【未提供項目與估算說明】',...reportWarnings.value.map(x=>'• '+x),'產出 '+generatedAt.value+'｜'+version];if(r.old&&!r.landOnly)lines.push(oldGuide.value);if(r.old&&!r.landOnly&&s.oldMode==='standard')lines.push(s.oldStandardSource||'標準率未提供，房屋所得暫未估算');return lines.filter(Boolean).join('\n');}
 async function copyReport(){const text=reportText();if(!text){exportMessage.value='請先完成試算。';return;}try{await navigator.clipboard.writeText(text);exportMessage.value='已複製，可貼到LINE。';}catch(e){copyFallback.value=text;exportMessage.value='請從下方文字框複製報告。';}}
 async function downloadJPG(){if(!result.value||stale.value){exportMessage.value='請等待重新試算。';return;}if(typeof html2canvas==='undefined'){exportMessage.value='圖卡套件尚未載入，請稍後再試或複製文字。';return;}exportMessage.value='正在製作圖卡…';try{await nextTick();const canvas=await html2canvas(document.getElementById('tax-report-card'),{scale:2,backgroundColor:'#0b1120',useCORS:true,logging:false});const link=document.createElement('a');link.download=(demo.value?'TEST_ONLY_':'預估_')+'宏國實拿_'+new Date().toISOString().slice(0,10)+'.jpg';link.href=canvas.toDataURL('image/jpeg',.94);link.click();exportMessage.value='圖卡已下載，含未提供項目與預估警語。';}catch(e){exportMessage.value='圖卡產生失敗，可先複製文字報告。';}}
 onMounted(()=>{document.getElementById('boot-warning')?.remove();});
-return {s,purpose,advanced,targetNet,reverseMessage,result,errors,stale,demo,generatedAt,exportMessage,copyFallback,oldCity,district,version,info,old,holdingText,propertyLabel,acquisitionLabel,applicableCostFields,money,yuan,percent,profitLabel,sources,taxData,cityLabels,oldGuide,netLabel,cashRows,reportWarnings,reset,run,solve,submit,example,reportText,copyReport,downloadJPG,isUnlocked,authStep,authHelpOpen,errorMessage,openOfficialLine,verifyAfterFriend,loginWithLine,showToast,toastMessage,toastIcon,toastColor};
+return {s,purpose,advanced,targetNet,reverseMessage,result,errors,stale,demo,generatedAt,exportMessage,copyFallback,oldCity,district,version,info,old,holdingText,propertyLabel,acquisitionLabel,applicableCostFields,money,yuan,percent,profitLabel,sources,taxData,cityLabels,oldGuide,netLabel,expenseNote,cashRows,reportWarnings,reset,run,solve,submit,example,reportText,copyReport,downloadJPG,isUnlocked,authStep,authHelpOpen,errorMessage,openOfficialLine,verifyAfterFriend,loginWithLine,showToast,toastMessage,toastIcon,toastColor};
 }}).mount('#app');
 
 </script>
