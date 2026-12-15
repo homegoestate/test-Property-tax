@@ -18,5 +18,5 @@
 .hg-tool-nav a:hover,.hg-global-actions a:hover{box-shadow:inset 0 0 0 2px var(--hg-gold)}
 .hg-gate-links{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin-top:20px;padding-top:16px;border-top:1px solid #dce5e8;font-size:14px;line-height:1.6}
 .hg-gate-links a{color:#0f766e;text-decoration:underline;text-underline-offset:4px}
-@media(max-width:640px){.hg-global-top{padding:14px 16px;flex-wrap:wrap;gap:12px}.hg-global-brand strong{font-size:17px}.hg-global-actions{width:100%;gap:6px}.hg-global-actions a{flex:1;font-size:14px;padding:8px}.hg-tool-nav{padding:0 12px 12px;gap:3px}.hg-tool-nav a{font-size:14px;padding:8px 12px}.hg-global-mark{width:42px;height:42px}}
+@media(max-width:640px){.hg-global-top{padding:14px 16px;flex-wrap:wrap;gap:12px}.hg-global-brand strong{font-size:17px}.hg-global-actions{width:100%;gap:6px}.hg-global-actions a{flex:1;font-size:14px;padding:8px}.hg-tool-nav{padding:0 12px 12px;gap:3px}.hg-tool-nav a{font-size:14px;padding:8px 12px;white-space:nowrap}.hg-tool-nav{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}.hg-global-mark{width:42px;height:42px}}
 @media print{.hg-global,.hg-gate-links{display:none!important}}
