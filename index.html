@@ -5,13 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <title>賣屋實拿快速試算｜宏國地政・易丞地政</title>
     
-    <script src="https://unpkg.com/vue@3.5.13/dist/vue.global.js"></script>
-    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    <script src="vendor/vue-3.5.13.global.prod.js"></script>
+    <script defer src="vendor/html2canvas-1.4.1.min.js"></script>
+    <script defer src="vendor/chart-4.4.8.umd.js"></script>
     
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="vendor/fontawesome-6.4.0-used.css">
 
 
 
@@ -195,6 +194,7 @@
 </style>
     <link rel="stylesheet" href="brand-shell.css">
     <link rel="stylesheet" href="tool-ui.css">
+    <link rel="stylesheet" href="vendor/tailwind-3.4.17.css">
 </head>
 <body class="property-tool">
 
@@ -211,9 +211,9 @@
         </nav>
     </div>
     <nav class="hg-tool-nav" aria-label="不動產試算工具">
-        <a href="https://yangceo-taiwan.github.io/loan-forecast/" target="_blank" rel="noopener noreferrer">房貸規劃</a>
+        <a href="https://homegoestate.github.io/loan-forecast/" target="_blank" rel="noopener noreferrer">房貸規劃</a>
         <a href="https://homegoestate.github.io/test-Property-tax/" target="_blank" rel="noopener noreferrer" aria-current="page">賣屋實拿</a>
-        <a href="https://yangceo-taiwan.github.io/inheritance-tax-issues/" target="_blank" rel="noopener noreferrer">傳承稅務</a>
+        <a href="https://homegoestate.github.io/inheritance-tax-issues/" target="_blank" rel="noopener noreferrer">傳承稅務</a>
         <a href="https://homegoestate.github.io/holding-tax.html" target="_blank" rel="noopener noreferrer">持有稅</a>
         <a href="https://homegoestate.github.io/repurchase-refund.html" target="_blank" rel="noopener noreferrer">重購退稅</a>
     </nav>
@@ -311,7 +311,7 @@
                     <p class="mt-5 text-[10px] text-slate-400 font-bold leading-relaxed">
                         驗證僅用於確認官方好友資格，不會公開您的試算內容。
                     </p>
-                    <button type="button" @click="gateOpen=false" class="mt-4 w-full bg-white border border-slate-300 text-slate-600 rounded-xl py-3 font-black text-sm">先回到試算</button>
+                    <button type="button" @click="gateOpen=false" class="mt-4 w-full bg-white rounded-xl py-3 font-black text-sm" style="border:1px solid #cbd5e1;color:#475569">先回到試算</button>
 <nav class="hg-gate-links" aria-label="其他服務入口">
                         <a href="https://homegoestate.github.io/anxin-city/" target="_blank" rel="noopener noreferrer">回安心城</a>
                         <a href="https://homegoestate.github.io/" target="_blank" rel="noopener noreferrer">公司官網</a>
