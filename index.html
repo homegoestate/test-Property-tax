@@ -357,6 +357,10 @@
     </div>
     <button class="reset-button" @click="reset">清空重算</button>
 </header>
+<a class="sell-check" data-html2canvas-ignore="true" href="https://homegoestate.github.io/line-member-booking/?plan=seller&amp;from=sell" referrerpolicy="no-referrer">
+    <strong>賣價還沒定？兩個價錢各算一次給你看</strong>
+    <span>決定前 30 分鐘健檢　<b>1,500 元</b>・上班日當天回覆</span>
+</a>
 <div class="tool-journey">
     <nav aria-label="使用路徑"><span>安心城練習</span><span aria-hidden="true">→</span><strong>用自己的條件試算</strong><span aria-hidden="true">→</span><a href="https://line.me/R/ti/p/%40604gpqef" target="_blank" rel="noopener noreferrer">帶著問題回 LINE</a></nav>
     <p>遊戲數字不會自動套入本工具；請填入自己的交易資料。</p>
@@ -441,6 +445,14 @@
 <div class="export-actions"><button class="gold" @click="downloadJPG">下載預估圖卡</button><button @click="copyReport">複製報告文字</button><button @click="openOfficialLine">官方LINE</button></div><p class="muted" role="status">{{exportMessage}}</p><textarea v-if="copyFallback" readonly :value="copyFallback" rows="10" aria-label="手動複製報告"></textarea>
 </template>
 <section class="result-next-step">
+    <section class="sell-check-result" data-html2canvas-ignore="true" aria-labelledby="sell-check-title">
+        <h3 id="sell-check-title">決定前 30 分鐘健檢</h3>
+        <div><strong>1,500 元</strong>・上班日當天回覆</div>
+        <p>和專人談 30 分鐘，再拿到一頁摘要</p>
+        <p>兩個售價各算一次，看還清房貸、扣掉稅費後各剩多少；要準備哪些文件、大概要多少時間</p>
+        <p>事務所人員先整理，再由地政士檢查確認。</p>
+        <a href="https://homegoestate.github.io/line-member-booking/?plan=seller&amp;from=sell" referrerpolicy="no-referrer">預約健檢<span aria-hidden="true">→</span></a>
+    </section>
     <span class="small-cap">帶著問題，往下一步</span>
     <h3>把試算結果與不確定的地方，一起帶回 LINE</h3>
     <p>可先準備房地類型、取得與出售日期，以及還沒確認的費用或資格。完成試算後，也能用上方按鈕複製文字或下載圖卡。想比較入帳金額與淨利，也可以使用進階試算。</p>

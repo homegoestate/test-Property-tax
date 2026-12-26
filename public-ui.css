@@ -5,3 +5,84 @@
 label.check{display:flex;align-items:center}
 li a[href]{display:inline-flex;align-items:center;max-width:100%;overflow-wrap:anywhere}
 .hg-global-brand small,.subsection summary span,.panel summary span,small,.panel li>span{font-size:14px!important}
+
+.property-tool .sell-check {
+  display: grid; align-content: center; gap: 3px; padding: 12px 18px;
+  margin: 0 0 20px; color: #173e48; background: #e6f2ee;
+  border: 1px solid #adcfc4; border-left: 4px solid #0f766e; border-radius: 14px;
+  font-size: 16px; line-height: 25px; text-decoration: none;
+}
+.sell-check strong { display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 800; }
+.sell-check strong::after {
+  content: ""; margin: 0 4px 0 auto; flex: none; width: 9px; height: 9px;
+  border: solid #0d625d; border-width: 2px 2px 0 0; transform: rotate(45deg);
+}
+.property-tool .sell-check:hover { border-color: #0f766e; background: #ddede7; }
+.sell-check b, .sell-check-result strong { color: #0b615b; font-weight: 900; }
+.property-tool .sell-check-result {
+  background: #fff; color: #173e48; border-radius: 12px; border-top: 4px solid #0f766e;
+  font-weight: 700; font-size: 16px; line-height: 26px; margin: 0 0 24px; padding: 18px;
+}
+.property-tool .sell-check-result h3 { margin: 0; font-size: 20px; }
+.property-tool .sell-check-result p { margin: 8px 0; color: #344f57; font-size: 15px; font-weight: 500; line-height: 25px; }
+.property-tool .sell-check-result a { margin-top: 16px; color: #fff; background: #0f766e; border: 0; }
+.property-tool .sell-check-result a:hover { background: #0a5e58; }
+@media (max-width: 640px) {
+  .property-tool .sell-check { padding: 10px; margin-bottom: 14px; font-size: 14px; line-height: 22px; letter-spacing: 0; }
+  .sell-check strong { font-size: clamp(15px, 4.1vw, 17px); }
+  .property-tool .sell-check-result { padding: 14px; }
+}
+@media print { .property-tool .sell-check { display: none; } }
+@media (max-width: 640px) {
+  .property-tool .tax-header:has(+ .sell-check) { position: relative; margin-bottom: 14px; }
+  .property-tool .tax-header:has(+ .sell-check) .brand-line {
+    display: block; padding-right: 92px; padding-block: 11px;
+    margin-bottom: 6px; letter-spacing: 0;
+  }
+  .property-tool .tax-header:has(+ .sell-check) .reset-button { position: absolute; top: 0; right: 0; }
+  .property-tool .sell-check + .tool-journey { padding-block: 10px; margin-bottom: 16px; }
+  .property-tool .sell-check + .tool-journey p { margin-top: 0; }
+}
+
+.property-tool .tax-header:has(+ .sell-check) .brand-line span { color: #805d22; }
+.property-tool .tax-shell:has(.sell-check) input::placeholder { color: #536874; }
+
+/* Keep the first choice in reach when larger text leaves fewer characters per line. */
+@media screen and (max-width: 640px) {
+  .property-tool:has(.sell-check) > .hg-global,
+  .property-tool #app:has(.sell-check) { container: sell-page / inline-size; }
+  .property-tool #app:has(.sell-check) { padding-top: clamp(8px, 98px - 4.5em, 26px); }
+
+  /* Keep labels inside their links. Use three plus two when one row is too tight. */
+  :where(.property-tool:has(.sell-check)) .hg-tool-nav { flex-wrap: wrap; overflow: visible; }
+  :where(.property-tool:has(.sell-check)) .hg-tool-nav a {
+    flex: 1 0 auto; justify-content: center; padding-inline: 4px; white-space: normal;
+  }
+  /* The header spans both 16px gutters outside the form's 20em content area. */
+  @container sell-page (width < calc(20em + 32px)) {
+    .hg-tool-nav a { flex-basis: 30%; }
+  }
+
+  @container sell-page (width < 20em) {
+    .hg-global-top { padding-block: 4px; gap: 4px; }
+    .hg-tool-nav { padding-bottom: 4px; }
+    .property-tool .tax-header:has(+ .sell-check) { margin-bottom: 6px; }
+    .property-tool .tax-header:has(+ .sell-check) .brand-line {
+      padding-block: 8px; padding-right: 104px; margin-bottom: 2px; text-wrap: balance;
+    }
+    .property-tool .brand-line span { padding-inline: 0; }
+    .property-tool .tax-header h1 { line-height: 1.25; margin-bottom: 6px; }
+    .property-tool .tool-lead { line-height: 1.5; text-wrap: balance; }
+    .property-tool .sell-check {
+      position: relative; padding: 4px 8px; margin: 0 -8px 6px;
+      text-align: center; line-height: 1.35;
+    }
+    .sell-check strong { display: block; }
+    .sell-check strong::after { position: absolute; right: 12px; bottom: 25%; }
+    .sell-check span { padding-inline: 16px; text-wrap: balance; }
+    .property-tool .sell-check + .tool-journey { padding-block: 4px; margin-bottom: 6px; }
+    .property-tool .sell-check + .tool-journey p { line-height: 1.5; }
+    .property-tool .purpose-section > h2 { margin-bottom: 4px; line-height: 1.4; }
+    .property-tool .tax-shell .purpose button { padding: 10px; }
+  }
+}
