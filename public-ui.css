@@ -1,0 +1,7 @@
+/* Maintain the existing control design while keeping labels tappable. */
+:where(button,input:not([type=checkbox]),select,summary,a[href],label.check){
+  min-width:44px!important;min-height:44px!important;box-sizing:border-box
+}
+label.check{display:flex;align-items:center}
+li a[href]{display:inline-flex;align-items:center;max-width:100%;overflow-wrap:anywhere}
+.hg-global-brand small,.subsection summary span,.panel summary span,small,.panel li>span{font-size:14px!important}
