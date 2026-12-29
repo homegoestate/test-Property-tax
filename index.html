@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
 <!-- HG:public -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-lr8DOa+WqUetqfTOaubPjh7zU4hkr5Mu0dvvJGP10E0=' 'sha256-Bvn3L+esznbaTNIsD670ysjUXNXXJsHuwhVYjccV3Pc=' 'sha256-rYgLw2bQWxGogUxPbQ6oBwZ/x+wmkLbnkhfLfdKerJA=' 'unsafe-eval'; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; frame-src 'self'; worker-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-lr8DOa+WqUetqfTOaubPjh7zU4hkr5Mu0dvvJGP10E0=' 'sha256-Bvn3L+esznbaTNIsD670ysjUXNXXJsHuwhVYjccV3Pc=' 'sha256-qKs00ZtROJS193wHn7snFnlglWQdORBigG4ROYYKCBI=' 'unsafe-eval'; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; frame-src 'self'; worker-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>賣房子實拿多少？賣屋稅費快速試算｜宏國地政｜易丞地政</title>
 <link rel="canonical" href="https://homegoestate.github.io/test-Property-tax/">
@@ -357,9 +357,9 @@
     </div>
     <button class="reset-button" @click="reset">清空重算</button>
 </header>
-<a class="sell-check" data-html2canvas-ignore="true" href="https://homegoestate.github.io/line-member-booking/?plan=seller&amp;from=sell" referrerpolicy="no-referrer">
-    <strong>賣價還沒定？兩個價錢各算一次給你看</strong>
-    <span>決定前 30 分鐘健檢　<b>優惠價 2,000 元</b>・上班日當天回覆</span>
+<a class="sell-check" data-html2canvas-ignore="true" href="https://homegoestate.github.io/check/?role=sell&amp;from=sell" referrerpolicy="no-referrer">
+    <strong>賣價還沒定？先比較兩個售價</strong>
+    <span><b>免費自助試算</b>，看看扣掉房貸、費用和稅款後，各能留下多少。</span>
 </a>
 <div class="tool-journey">
     <nav aria-label="使用路徑"><span>安心城練習</span><span aria-hidden="true">→</span><strong>用自己的條件試算</strong><span aria-hidden="true">→</span><a href="https://line.me/R/ti/p/%40604gpqef" target="_blank" rel="noopener noreferrer">帶著問題回 LINE</a></nav>
@@ -446,12 +446,14 @@
 </template>
 <section class="result-next-step">
     <section class="sell-check-result" data-html2canvas-ignore="true" aria-labelledby="sell-check-title">
-        <h3 id="sell-check-title">決定前 30 分鐘健檢</h3>
-        <div><strong>優惠價 2,000 元</strong>・定價 3,000 元，優惠到 1/10・上班日當天回覆</div>
-        <p>和專人談 30 分鐘，再拿到一頁摘要</p>
-        <p>兩個售價各算一次，看還清房貸、扣掉稅費後各剩多少；要準備哪些文件、大概要多少時間</p>
-        <p>事務所人員先整理，再由地政士檢查確認。</p>
-        <a href="https://homegoestate.github.io/line-member-booking/?plan=seller&amp;from=sell" referrerpolicy="no-referrer">預約健檢<span aria-hidden="true">→</span></a>
+        <h3 id="sell-check-title">兩個售價，最後能留下多少？</h3>
+        <p>到比較頁填入兩個售價、房貸結清金額，以及各自的費用和稅款。還不確定的項目可以留白，結果會標示待確認。</p>
+        <a href="https://homegoestate.github.io/check/?role=sell&amp;from=sell" referrerpolicy="no-referrer">免費自助比較售價<span aria-hidden="true">→</span></a>
+        <div v-if="canComparePrice" style="margin-top:14px">
+            <p>上方連結不帶入資料。若想少填一次，可在這個分頁暫存售價，供比較頁讀取一次。房貸、費用和稅款不會帶入。</p>
+            <button id="compare-price-once" type="button" style="min-height:44px;max-width:100%;padding:8px 12px;border:1px solid currentColor;border-radius:8px;color:inherit;background:transparent;white-space:normal;cursor:pointer" @click="comparePriceOnce">同意只帶入售價 {{ result.price }} 萬元並比較</button>
+            <p v-if="compareError" role="alert">{{compareError}}</p>
+        </div>
     </section>
     <span class="small-cap">帶著問題，往下一步</span>
     <h3>把試算結果與不確定的地方，一起帶回 LINE</h3>
@@ -731,6 +733,28 @@ createApp({components:{NumField},setup(){
 
 const s=reactive(defaults()),purpose=ref('tax'),advanced=ref(false),targetNet=ref(null),reverseMessage=ref(''),result=ref(null),errors=ref([]),stale=ref(false),demo=ref(false),generatedAt=ref(''),exportMessage=ref(''),copyFallback=ref(''),oldCity=ref(''),district=ref('');
 const version=E.VERSION;let chart=null,timer=null,busy=false,hasRun=false;
+const submittedSale=ref(null),compareError=ref('');
+const canComparePrice=computed(()=>purpose.value==='tax' && s.property!=='presale' && !demo.value && !stale.value &&
+    !errors.value.length && result.value?.ok && result.value===submittedSale.value && result.value.price===s.price);
+function comparePriceOnce(){
+    if(!canComparePrice.value)return;
+    const price=s.price,key='hg-sell-once-v1';
+    const target=new URL('https://homegoestate.github.io/check/?role=sell&from=sell&prefill=1');
+    compareError.value='無法帶入這筆售價，請用上方「免費自助比較售價」手動輸入。';
+    if(target.origin!==location.origin || !Number.isFinite(price) || price<=0 || price>999999.9999 ||
+       Number(price.toFixed(4))!==price || document.getElementById('price')?.valueAsNumber!==price)return;
+    try{
+        const payload=JSON.stringify({price,at:Date.now()});
+        sessionStorage.setItem(key,payload);
+        if(sessionStorage.getItem(key)!==payload){sessionStorage.removeItem(key);return;}
+        compareError.value='';
+        location.assign(target.href);
+    }catch{
+        try{sessionStorage.removeItem(key);}catch{}
+        compareError.value='無法暫存售價，請用上方「免費自助比較售價」手動輸入。';
+    }
+}
+watch(result,()=>{submittedSale.value=null;compareError.value='';},{flush:'sync'});
 const info=computed(()=>E.dateInfo(s));
 const holdingText=computed(()=>E.period(info.value.holdingStart,s.saleDate)?.text||'待確認');
 const old=computed(()=>info.value.regime==='old');
@@ -792,14 +816,14 @@ function incompleteNumber(){
 }
 async function run(){clearTimeout(timer);hasRun=true;errors.value=[];if(incompleteNumber())return false;const r=E.calculate(prepared());if(!r.ok){errors.value=r.errors;result.value=null;stale.value=false;return false;}await setResult(r);return true;}
 async function solve(){clearTimeout(timer);hasRun=true;errors.value=[];if(incompleteNumber())return false;const r=E.reverse({...prepared(),price:null},Number(targetNet.value));if(!r.ok){errors.value=r.errors;result.value=null;stale.value=false;return false;}busy=true;s.price=r.price;busy=false;await setResult(E.calculate(prepared(r.price)));reverseMessage.value='已代回驗算：實拿 '+money(result.value.netCash)+' 萬，與目標差 '+yuan(Math.round((result.value.netCash-Number(targetNet.value))*10000))+'。';return true;}
-async function submit(){const ok=await (purpose.value==='net'?solve():run());if(ok&&window.innerWidth<=900)document.querySelector('.result-column')?.scrollIntoView({behavior:'smooth',block:'start'});}
+async function submit(){const ok=await (purpose.value==='net'?solve():run());if(ok&&purpose.value==='tax'&&!demo.value&&!stale.value)submittedSale.value=result.value;if(ok&&window.innerWidth<=900)document.querySelector('.result-column')?.scrollIntoView({behavior:'smooth',block:'start'});}
 async function example(kind){reset();Object.assign(s,{acquireDate:'2020-06-02',saleDate:'2026-09-16',price:1800,buyPrice:1200,landTax:10,payoff:500,landIncrement:120});demo.value=true;if(kind==='self')Object.assign(s,{acquireDate:'2018-01-15',selfUse:true,selfUseStart:'2018-01-15',repurchase:true,repurchaseDate:'2027-01-15',repurchasePrice:2000,price:2500,buyPrice:1500});if(kind==='old')Object.assign(s,{acquireDate:'2014-01-15',saleHouseValue:1000000,saleLandValue:3000000});if(kind==='inherit')Object.assign(s,{acquisition:'inherit',predecessorDate:'2016-01-15',acquireDate:'2024-03-01',assessed:300,cpi:2});await nextTick();if(purpose.value==='net'){targetNet.value=1000;await solve();}else await run();}
 function drawChart(){if(chart){chart.destroy();chart=null;}if(typeof Chart==='undefined'||!result.value)return;const el=document.getElementById('exportPieChart');if(!el)return;const r=result.value;chart=new Chart(el,{type:'doughnut',data:{labels:['出售費用','土增稅','房貸','所得稅預留','實拿'],datasets:[{data:[r.sellExpense,r.landTax,r.payoff,r.taxReserveYuan/10000,Math.max(0,r.netCash)],backgroundColor:['#94a3b8','#f87171','#818cf8','#d4af37','#34d399'],borderColor:'#172136',borderWidth:2}]},options:{animation:false,responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:'#ffffff',font:{size:12},boxWidth:12}}}}});}
 function reportText(){const r=result.value;if(!r||stale.value)return '';const lines=['【宏國地政｜易丞地政】出售實拿預估',demo.value?'TEST ONLY｜虛構教學範例':'預估金額｜依目前資料試算',`${propertyLabel.value}／${acquisitionLabel.value}；取得 ${s.acquireDate}，出售 ${s.saleDate}`,r.old?'舊制：'+(r.landOnly?'土地':s.oldMode==='actual'?'核實估算':'非核實標準參考'):'房地合一2.0：'+r.taxRate+'%',purpose.value==='net'?'目標實拿 '+money(targetNet.value)+' 萬元':'',`參考售價／權利收款 ${money(r.price)} 萬元`,...cashRows.value.map(x=>x.label+' '+money(x.value)+' 萬元'+(r.missing.includes(x.key)?'（未提供，暫估0）':'')),`${netLabel.value} ${money(r.netCash)} 萬元`,r.profit===null?'損益／投報率：請補實際投入本金':`${profitLabel.value} ${money(Math.abs(r.profit))} 萬元；成本投報率 ${r.roi===null?'本金為0，不適用':percent(r.roi)+'%（非年化）'}；投入成本合計 ${money(r.invested)} 萬元`,r.profit!==null&&r.deferredRefundYuan?`退稅實現後預估損益 ${money(r.eventualProfit)} 萬元`:'',r.old?(r.landOnly?'舊制土地交易所得免納所得稅':'上述實拿及損益未扣個人綜合所得稅'):`房地合一稅＝（售價 ${money(r.price)}－取得成本 ${money(r.acquisitionCost)}－取得費用與改良 ${money(r.cashCosts)}${r.mortgageExtra?'－繼承額外負擔 '+money(r.mortgageExtra):''}－出售費用 ${money(r.deductibleSell)}${r.extraLand?'－超額土增稅 '+money(r.extraLand):''}${r.lossUsed?'－前3年損失 '+money(r.lossUsed):''}${r.landDeduction?'－土地漲價總數額 '+money(r.landDeduction):''}${r.selfExempt?'－自住免稅 '+money(r.selfExempt):''}）萬 × ${r.taxRate}%＝${yuan(r.baseTaxYuan)}`,!r.old?'出售費用'+expenseNote.value:'',r.old&&r.oldIncomeReady&&s.property!=='land'?`房屋財產交易所得參考 ${money(r.income)} 萬（是所得額，不是稅額）`:'',s.repurchase?`預估後續退稅 ${yuan(r.deferredRefundYuan)}（未列目前實拿）`:'','【未提供項目與估算說明】',...reportWarnings.value.map(x=>'• '+x),'產出 '+generatedAt.value+'｜'+version];if(r.old&&!r.landOnly)lines.push(oldGuide.value);if(r.old&&!r.landOnly&&s.oldMode==='standard')lines.push(oldStandardNote.value);return lines.filter(Boolean).join('\n');}
 async function copyReport(){const text=reportText();if(!text){exportMessage.value='請先完成試算。';return;}if(needGate('copy'))return;try{await navigator.clipboard.writeText(text);exportMessage.value='已複製，可貼到LINE。';}catch(e){copyFallback.value=text;exportMessage.value='請從下方文字框複製報告。';}}
 async function downloadJPG(){if(!result.value||stale.value){exportMessage.value='請等待重新試算。';return;}if(needGate('jpg'))return;if(typeof html2canvas==='undefined'){exportMessage.value='圖卡套件尚未載入，請稍後再試或複製文字。';return;}exportMessage.value='正在製作圖卡…';try{await nextTick();const canvas=await html2canvas(document.getElementById('tax-report-card'),{scale:2,backgroundColor:'#0b1120',useCORS:true,logging:false});const link=document.createElement('a');link.download=(demo.value?'TEST_ONLY_':'預估_')+'宏國實拿_'+new Date().toISOString().slice(0,10)+'.jpg';link.href=canvas.toDataURL('image/jpeg',.94);link.click();exportMessage.value='圖卡已下載，含未提供項目與預估警語。';}catch(e){exportMessage.value='圖卡產生失敗，可先複製文字報告。';}}
 onMounted(()=>{document.getElementById('boot-warning')?.remove();});
-return {repurchaseHref,s,purpose,advanced,targetNet,reverseMessage,result,errors,stale,demo,generatedAt,exportMessage,copyFallback,oldCity,district,version,info,old,holdingText,propertyLabel,acquisitionLabel,applicableCostFields,money,yuan,percent,profitLabel,sources,taxData,cityLabels,oldGuide,netLabel,expenseNote,oldStandardNote,cashRows,reportWarnings,reset,run,solve,submit,example,reportText,copyReport,downloadJPG,isUnlocked,gateOpen,authStep,authHelpOpen,errorMessage,openOfficialLine,verifyAfterFriend,loginWithLine,showToast,toastMessage,toastIcon,toastColor};
+return {canComparePrice,comparePriceOnce,compareError,repurchaseHref,s,purpose,advanced,targetNet,reverseMessage,result,errors,stale,demo,generatedAt,exportMessage,copyFallback,oldCity,district,version,info,old,holdingText,propertyLabel,acquisitionLabel,applicableCostFields,money,yuan,percent,profitLabel,sources,taxData,cityLabels,oldGuide,netLabel,expenseNote,oldStandardNote,cashRows,reportWarnings,reset,run,solve,submit,example,reportText,copyReport,downloadJPG,isUnlocked,gateOpen,authStep,authHelpOpen,errorMessage,openOfficialLine,verifyAfterFriend,loginWithLine,showToast,toastMessage,toastIcon,toastColor};
 }}).mount('#app');
 
 </script>
