@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
 <!-- HG:public -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-lr8DOa+WqUetqfTOaubPjh7zU4hkr5Mu0dvvJGP10E0=' 'sha256-Bvn3L+esznbaTNIsD670ysjUXNXXJsHuwhVYjccV3Pc=' 'sha256-qKs00ZtROJS193wHn7snFnlglWQdORBigG4ROYYKCBI=' 'unsafe-eval'; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; frame-src 'self'; worker-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-lr8DOa+WqUetqfTOaubPjh7zU4hkr5Mu0dvvJGP10E0=' 'sha256-Bvn3L+esznbaTNIsD670ysjUXNXXJsHuwhVYjccV3Pc=' 'sha256-PApoN4RhxrVCzMabPaLz/cMnPM0keTyVx15GY1aMvJg=' 'unsafe-eval'; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; frame-src 'self'; worker-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>賣房子實拿多少？賣屋稅費快速試算｜宏國地政｜易丞地政</title>
 <link rel="canonical" href="https://homegoestate.github.io/test-Property-tax/">
@@ -222,6 +222,22 @@
 <script>document.querySelectorAll('link[data-hg-font]').forEach(function(font){if(font.sheet)font.media='all';else font.addEventListener('load',function(){font.media='all'},{once:true})});</script>
 
 <link rel="stylesheet" href="public-ui.css">
+<style>
+.hg-ab{margin:16px 0;min-width:0;background:#fffdf8;border:1px solid #d7c7aa;border-top:3px solid #ae8350;border-radius:15px;padding:16px;color:#1a3045;text-align:left;line-height:1.55;overflow-wrap:anywhere;font-size:14px}
+.hg-ab [hidden]{display:none!important}
+.hg-ab h3{font:inherit;font-size:18px;font-weight:750;margin:0 0 6px;color:#132941}
+.hg-ab .ab-note{font-size:13px;color:#495c70;margin:6px 0}
+.hg-ab .ab-act{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 8px}
+.hg-ab button{background:#173550;color:#fff;border:1px solid #173550;cursor:pointer;font:inherit;font-weight:650;border-radius:9px;min-height:44px;padding:8px 12px}
+.hg-ab button+button{background:#fff;color:#173550;border-color:#a6b4c1}
+.hg-ab button:disabled{background:#edf0f3;border-color:#edf0f3;color:#536577;cursor:default}
+.hg-ab button:focus-visible{outline:3px solid #a26822;outline-offset:2px}
+.hg-ab .ab-hint{color:#7a4612;font-size:13px;margin:6px 0}
+.hg-ab .ab-line{border-top:1px solid #e5ddcf;padding:9px 0;font-variant-numeric:tabular-nums}
+.hg-ab .ab-line strong{display:block;color:#174a44;font-size:15px}
+.hg-ab .ab-line span{display:block;font-size:13px}
+@media print{.hg-ab{display:none!important}}
+</style>
 </head>
 <body class="property-tool">
 
@@ -444,6 +460,14 @@
 </div></div>
 <div class="export-actions"><button class="gold" @click="downloadJPG">下載預估圖卡</button><button @click="copyReport">複製報告文字</button><button @click="openOfficialLine">官方LINE</button></div><p class="muted" role="status">{{exportMessage}}</p><textarea v-if="copyFallback" readonly :value="copyFallback" rows="10" aria-label="手動複製報告"></textarea>
 </template>
+<section class="hg-ab" aria-labelledby="ab-name" data-html2canvas-ignore="true">
+  <h3 id="ab-name">實拿和損益，一起比較</h3>
+  <div class="ab-note">先留一份 A，再改一個條件。B 會跟著試算結果更新，原始欄位不會被覆蓋。</div>
+  <div class="ab-act"><button type="button" id="ab-pin" disabled>留作方案 A</button><button type="button" id="ab-clear" hidden>清除 A</button></div>
+  <div id="ab-status" class="ab-hint" role="status"></div>
+  <div id="ab-data"></div>
+  <div class="ab-note">比較只留在本頁，不會加入圖卡或傳送。重設或離頁即清除 A。</div>
+</section>
 <section class="result-next-step">
     <section class="sell-check-result" data-html2canvas-ignore="true" aria-labelledby="sell-check-title">
         <h3 id="sell-check-title">兩個售價，最後能留下多少？</h3>
@@ -806,7 +830,67 @@ const oldStandardNote=computed(()=>{
  return s.oldStandardSource&&taxData[oldCity.value]?.districts[district.value]===s.oldStandardRate?s.oldStandardSource:'手動填寫標準率 '+s.oldStandardRate+'%';
 });
 const cashRows=computed(()=>{const r=result.value;if(!r)return[];return [{label:'服務費（'+(E.n(s.brokerRate)===null?4:s.brokerRate)+'%）',value:r.broker,key:''},{label:'履保費',value:r.escrow,key:s.sellEscrowAuto?'':'sellEscrow'},{label:'代書及其他出售費用',value:Number(s.sellAgent||0)+Number(s.otherSell||0),key:r.missing.includes('sellAgent')&&r.missing.includes('otherSell')?'otherSell':''},...(s.property==='presale'?[]:[{label:'土地增值稅',value:r.landTax,key:'landTax'},{label:'房貸清償',value:r.payoff,key:'payoff'}]),...(!r.old?[{label:'本次預留所得稅',value:r.taxReserveYuan/10000,key:''}]:[])];});
-function reset(){clearTimeout(timer);hasRun=false;busy=true;Object.assign(s,defaults());oldCity.value='';district.value='';targetNet.value=null;result.value=null;demo.value=false;stale.value=false;errors.value=[];copyFallback.value='';reverseMessage.value='';busy=false;}
+// A 僅保存這次比較用的衍生摘要，不寫入表單、圖卡或跨頁暫存。
+function mountPair(read, unit, digits){
+  const get=id=>document.getElementById('ab-'+id);
+  const pin=get('pin'), clear=get('clear'), status=get('status'), data=get('data');
+  const fixed=new Intl.NumberFormat('en-US',{useGrouping:false,minimumFractionDigits:digits,maximumFractionDigits:digits});
+  const scale=10**digits;
+  // 先按原畫面的顯示精度各自取整，才算 B 減 A，避免顯示的兩數與差額不符。
+  const ticks=n=>Number.isFinite(n)?Number(fixed.format(n).replace('.','')):null;
+  const fmt=n=>(n/scale).toLocaleString('zh-TW',{maximumFractionDigits:digits});
+  let saved=null;
+  const block=(root,tag,text,cls='')=>{
+    const el=document.createElement(tag); el.className=cls; el.textContent=text; root.appendChild(el); return el;
+  };
+  function current(){
+    const c=read();
+    if(!c.rows)return c;
+    const rows=c.rows.map(([name,n])=>[name,ticks(n)]);
+    if(rows.some(([,n])=>n!==null&&(!Number.isSafeInteger(n)||Math.abs(n)>1e14)))
+      return {error:'金額過大，請先核對單位。'};
+    if(rows[0][1]===null)return {error:'資料不足，暫時無法比較。'};
+    return {...c,rows};
+  }
+  function update(){
+    const b=current();
+    data.replaceChildren();
+    pin.disabled=!!b.error||!!saved; pin.hidden=!!saved; clear.hidden=!saved;
+    if(saved)block(data,'div','A　'+saved.note,'ab-note');
+    if(b.error){status.textContent=(saved?'保留 A。B 待核對，暫停比較。':'')+b.error;return;}
+    if(!saved){status.textContent=b.note;return;}
+    if(saved.kind!==b.kind){
+      status.textContent='兩個情境的計算基準不同。請切回原條件，或清除 A 後重新比較。';return;
+    }
+    block(data,'div','B　'+b.note,'ab-note');
+    const lines=b.rows.map(([name,n],i)=>{
+      const a=saved.rows[i][1], delta=n===null||a===null?null:n-a;
+      const change=delta===null?'資料不足':delta===0?'相同':(delta>0?'增加 ':'減少 ')+fmt(Math.abs(delta))+' '+unit;
+      const line=block(data,'div','','ab-line');
+      block(line,'strong',name+'　'+change);
+      const value=v=>v===null?'待補':fmt(v)+' '+unit;
+      block(line,'span','A '+value(a)+'　→　B '+value(n));
+      return name+change;
+    });
+    status.textContent='B 相較於 A，'+lines[0]+'。';
+  }
+  function erase(){saved=null;data.replaceChildren();status.textContent='';clear.hidden=true;pin.hidden=false;pin.disabled=true;}
+  pin.addEventListener('click',()=>{const a=current();if(!a.error&&!saved){saved=a;update();clear.focus({preventScroll:true});}});
+  clear.addEventListener('click',()=>{erase();update();if(!pin.disabled)pin.focus({preventScroll:true});});
+  window.addEventListener('pagehide',erase);
+  window.addEventListener('pageshow',update);
+  return {update,erase};
+}
+function pairReading(){
+  const r=result.value;
+  if(!r||!r.ok||stale.value||errors.value.length)return {error:'請先完成試算，等結果更新後再比較。'};
+  const note=(demo.value?'示範或修改示範・':'')+propertyLabel.value+'・'+(r.old?(r.landOnly?'舊制土地':'舊制未扣個人綜所稅'):'房地合一')+'・'+(r.missing.length?'有 '+r.missing.length+' 項未提供，依原預設暫估。':'請核對費用及扣除款。')+(r.deferredRefundYuan?'後續退稅未算入當下實拿。':'');
+  return {kind:[s.property,r.old,purpose.value].join('/'),note,rows:[['當下實拿',r.netCash],['預估損益',r.profit],['參考售價／收款',r.price],['出售費用',r.sellExpense],['清償貸款',r.payoff],...(!r.old?[['預留所得稅',r.taxReserveYuan/10000]]:[])]};
+}
+let pair;
+onMounted(()=>{pair=mountPair(pairReading,'萬元',4);pair.update();});
+watch([result,stale,purpose],()=>pair?.update(),{flush:'sync'});
+function reset(){pair?.erase();clearTimeout(timer);hasRun=false;busy=true;Object.assign(s,defaults());oldCity.value='';district.value='';targetNet.value=null;result.value=null;demo.value=false;stale.value=false;errors.value=[];copyFallback.value='';reverseMessage.value='';busy=false;}
 function prepared(price){const state={...s};if(price!==undefined)state.price=price;const t=taxData[oldCity.value];if(old.value&&s.oldMode==='standard'&&t){state.oldLuxury=!!s.oldLuxury||(Number(state.price)>=t.luxury_price);}return state;}
 async function setResult(r){result.value=r;stale.value=false;generatedAt.value=new Date().toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false});exportMessage.value='';copyFallback.value='';await nextTick();drawChart();}
 function incompleteNumber(){
